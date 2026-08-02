@@ -1,6 +1,9 @@
+import RegisterForm from "./RegisterForm";
 
 export default function page() {
   return (
-    <div>page</div>
-  )
+    <div>
+      <RegisterForm />
+    </div>
+  );
 }
