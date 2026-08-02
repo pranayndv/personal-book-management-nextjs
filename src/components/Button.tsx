@@ -18,7 +18,7 @@ export default function Button({
   loading = false,
   disabled,
   ...props
-}: ButtonProps) {
+}: Readonly<ButtonProps>) {
   const base =
     "flex items-center justify-center gap-2 rounded-2xl font-semibold transition-all duration-200 ease-in-out ";
   const sizes = {

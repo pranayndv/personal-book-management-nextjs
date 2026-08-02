@@ -62,14 +62,20 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
 
-        {rightIcon && (
-          <span
-            className="ml-3 text-secondary-80 shrink-0"
-            onClick={rightIconClick}
-          >
-            {rightIcon}
-          </span>
-        )}
+        {rightIcon &&
+          (rightIconClick ? (
+            <button
+              type="button"
+              className="ml-3 shrink-0 text-secondary-80 bg-transparent border-0 p-0 cursor-pointer focus:outline-none"
+              onClick={rightIconClick}
+              disabled={disabled}
+              aria-label="Right icon action"
+            >
+              {rightIcon}
+            </button>
+          ) : (
+            <span className="ml-3 shrink-0 text-secondary-80">{rightIcon}</span>
+          ))}
       </div>
     );
   },

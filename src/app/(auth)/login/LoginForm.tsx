@@ -1,11 +1,47 @@
+"use client"
 import Link from "next/link";
 import { BookOpen, ChevronLeft } from "lucide-react";
-import Input from "@/common/Input";
-import Button from "@/common/Button";
+import Button from "@/components/Button";
+import FormField from "@/components/FormField";
+import { useEncryptionState } from "@/hooks/useEncryptionState";
+import { loginAction } from "@/actions/LoginAction";
+import { LoginType } from "@/schema/LoginSchema";
+import { Form } from "@/components/form/Form";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+
+const defaultValues: LoginType = {
+  email: "",
+  password: "",
+};
 
 export default function LoginForm() {
+  const router = useRouter();
+  const methods = useForm<LoginType>({
+    defaultValues: defaultValues,
+  });
+
+  const { control } = methods;
+
+  const [state, execute] = useEncryptionState(loginAction, {
+    initialState: {
+      success: false,
+      message: "",
+      data: null,
+    },
+    onSuccess: () => {
+      router.push("/dashboard");
+    },
+  });
+
+  
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-4">
+    <Form
+      methods={methods}
+      onSubmit={execute}
+      className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-4"
+    >
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 text-center">
@@ -26,21 +62,13 @@ export default function LoginForm() {
 
         {/* Card */}
         <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
-          <form className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                Email address
-              </label>
-
-              <Input type="email" placeholder="you@example.com" />
+              <FormField control={control} name="email" label="Email address" />
             </div>
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-sm font-semibold text-gray-700">
-                  Password
-                </label>
-
                 <Link
                   href="/forgot-password"
                   className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
@@ -48,14 +76,13 @@ export default function LoginForm() {
                   Forgot password?
                 </Link>
               </div>
-
-              <Input type="password" placeholder="Your password" />
+              <FormField control={control} name="password" label="Password" />
             </div>
 
             <Button type="submit" fullWidth>
               Sign in
             </Button>
-          </form>
+          </div>
 
           <p className="mt-6 text-center text-sm text-gray-500">
             Don&apos;t have an account?{" "}
@@ -76,6 +103,6 @@ export default function LoginForm() {
           Back to home
         </Link>
       </div>
-    </div>
+    </Form>
   );
 }
