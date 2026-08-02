@@ -1,14 +1,6 @@
+import { nameRegex, whitespaceRegex } from "@/utils/common-utils";
 import z from "zod";
 
-const nameRegex = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
-const whitespaceRegex = /^\S+$/;
-
-// const passwordRegex = {
-//   lowercase: /[a-z]/,
-//   uppercase: /[A-Z]/,
-//   number: /[0-9]/,
-//   special: /[^A-Za-z0-9]/,
-// };
 export const registerUserSchema = z
   .object({
     firstName: z
