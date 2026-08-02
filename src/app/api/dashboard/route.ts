@@ -12,7 +12,7 @@ interface JwtPayload {
 }
 
 function getUserId(request: NextRequest): string {
-  const token = request.cookies.get("token")?.value;
+  const token = request.headers.get('token')
 
   if (!token) {
     throw new Error("Unauthorized");

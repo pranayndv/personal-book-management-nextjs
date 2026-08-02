@@ -27,7 +27,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Find user
-    const user = await User.findOne({ email });
+  const user = await User.findOne({
+  email: email.trim().toLowerCase(),
+});
 
     if (!user) {
       return NextResponse.json(
@@ -59,6 +61,7 @@ export async function POST(req: NextRequest) {
     const token = jwt.sign(
       {
         id: user._id,
+        name:user.name,
         email: user.email,
       },
       JWT_SECRET,
@@ -71,6 +74,7 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json({
       success: true,
       message: "Login successful.",
+      token:token,
       user: {
         id: user._id,
         name: user.name,

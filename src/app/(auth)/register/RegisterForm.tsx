@@ -1,12 +1,47 @@
-import Button from "@/common/Button";
-import Input from "@/common/Input";
+"use client"
+import Button from "@/components/Button";
 import { BookOpen, ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useEncryptionState } from "@/hooks/useEncryptionState";
+import { RegisterFormType } from "@/schema/UserSchema";
+import { registerAction } from "@/actions/LoginAction";
+import { Form } from "@/components/form/Form";
+import FormField from "@/components/FormField";
+
+const defaultValues: RegisterFormType = {
+  firstName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
 export default function RegisterForm() {
+  const router = useRouter();
+  const methods = useForm<RegisterFormType>({
+    defaultValues: defaultValues,
+  });
+
+  const { control } = methods;
+
+  const [state, execute] = useEncryptionState(registerAction, {
+    initialState: {
+      success: false,
+      message: "",
+      data: null,
+    },
+    onSuccess: () => {
+      router.push("/dashboard");
+    },
+  });
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
+    <Form
+      methods={methods}
+      onSubmit={execute}
+      className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4"
+    >
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -29,43 +64,31 @@ export default function RegisterForm() {
 
         {/* Card */}
         <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
-          <form className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                Full name
-              </label>
-
-              <Input placeholder="Alex Johnson" />
+              <FormField control={control} name="firstName" label="Full name" />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                Email address
-              </label>
-
-              <Input type="email" placeholder="you@example.com" />
+              <FormField control={control} name="email" label="Email address" />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                Password
-              </label>
-
-              <Input type="password" placeholder="Minimum 8 characters" />
+              <FormField control={control} name="password" label="Password" />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                Confirm password
-              </label>
-
-              <Input type="password" placeholder="Repeat your password" />
+              <FormField
+                control={control}
+                name="confirmPassword"
+                label="Confirm password"
+              />
             </div>
 
             <Button type="submit" fullWidth>
               Create account
             </Button>
-          </form>
+          </div>
 
           <p className="mt-6 text-center text-sm text-gray-500">
             Already have an account?{" "}
@@ -86,6 +109,6 @@ export default function RegisterForm() {
           Back to home
         </Link>
       </div>
-    </div>
+    </Form>
   );
 }
