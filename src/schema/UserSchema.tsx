@@ -29,4 +29,11 @@ export const registerUserSchema = z
     path: ["confirmPassword"],
   });
 
+export const loginUserSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
+  password: z.string().min(8, "password must be atleast 8 characters"),
+  rememberMe: z.boolean(),
+});
+
+export type loginUserType = z.infer<typeof loginUserSchema>;
 export type RegisterFormType = z.infer<typeof registerUserSchema>;
