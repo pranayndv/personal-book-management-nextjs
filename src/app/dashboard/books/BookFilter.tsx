@@ -1,15 +1,7 @@
 "use client";
 
-import Input from "@/components/Input";
-import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
-const statuses = [
-  { label: "All", value: "ALL" },
-  { label: "Want to Read", value: "WANT_TO_READ" },
-  { label: "Reading", value: "READING" },
-  { label: "Completed", value: "COMPLETED" },
-];
+import { redingstatuses } from "./types";
 
 export default function BookFilters() {
   const router = useRouter();
@@ -39,18 +31,9 @@ export default function BookFilters() {
 
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-      {/* Search */}
-      {/* <div className="w-full lg:max-w-md">
-        <Input
-          leftIcon={<Search size={20} />}
-          placeholder="Search books or authors..."
-          inputClassName="h-12 rounded-full"
-        />
-      </div> */}
-
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
-        {statuses.map((status) => {
+        {redingstatuses.map((status) => {
           const isActive = currentStatus === status.value;
 
           return (

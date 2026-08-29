@@ -11,40 +11,7 @@ import { useEncryptionState } from "@/hooks/useEncryptionState";
 import FormField from "@/components/FormField";
 import Button from "@/components/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-const statuses = [
-  {
-    label: "Want to Read",
-    value: "WANT_TO_READ",
-  },
-  {
-    label: "Reading",
-    value: "READING",
-  },
-  {
-    label: "Completed",
-    value: "COMPLETED",
-  },
-];
-
-const availableTags = [
-  {
-    label: "Programming",
-    value: "Programming",
-  },
-  {
-    label: "Self Help",
-    value: "Self Help",
-  },
-  {
-    label: "Productivity",
-    value: "Productivity",
-  },
-  {
-    label: "Career",
-    value: "Career",
-  },
-];
+import { availableTags, statuses } from "./types";
 
 const defaultValues: BookType = {
   title: "",

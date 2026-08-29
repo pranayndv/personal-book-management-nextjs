@@ -5,8 +5,6 @@ import StatsCard from "../components/StatCard";
 export default async function Statistics() {
   const res = await getStatisticsAction();
 
-  console.log(res);
-
   return (
     <div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">

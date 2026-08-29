@@ -1,30 +1,38 @@
 "use server";
 
 import { getSession } from "@/lib/session";
+
+export async function getAuthToken(): Promise<string | null> {
+  const session = await getSession();
+
+  if (!session.isLoggedIn || !session.token) {
+    return null;
+  }
+
+  return session.token;
+}
 import { BookSchema, BookType } from "@/schema/BooksSchema";
 import { revalidatePath } from "next/cache";
 
 export async function getStatisticsAction() {
   try {
-    const session = await getSession();
-
-    if (!session.isLoggedIn || !session.token) {
+    const token = await getAuthToken();
+    if (!token) {
       return {
         success: false,
         message: "Unauthorized",
         data: null,
       };
     }
-
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_APP_URL}/api/dashboard`,
       {
         method: "GET",
         headers: {
-          token: session.token,
+          token,
         },
         cache: "no-store",
-      }
+      },
     );
 
     const result = await response.json();
@@ -33,16 +41,11 @@ export async function getStatisticsAction() {
   } catch (error) {
     return {
       success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Something went wrong.",
+      message: error instanceof Error ? error.message : "Something went wrong.",
       data: null,
     };
   }
 }
-
-
 
 interface GetBooksParams {
   status?: string;
@@ -51,9 +54,8 @@ interface GetBooksParams {
 
 export async function getBookAction(params: GetBooksParams = {}) {
   try {
-    const session = await getSession();
-
-    if (!session.isLoggedIn || !session.token) {
+    const token = await getAuthToken();
+    if (!token) {
       return {
         success: false,
         message: "Unauthorized",
@@ -61,24 +63,20 @@ export async function getBookAction(params: GetBooksParams = {}) {
       };
     }
 
-    const searchParams = new URLSearchParams();
-
-    if (params.status) {
-      searchParams.append("status", params.status);
-    }
-
-    if (params.tag) {
-      searchParams.append("tag", params.tag);
-    }
+const query = new URLSearchParams(
+      Object.entries(params).filter(
+        ([, value]) => value !== undefined && value !== ""
+      ) as [string, string][]
+    );
 
     const url = `${process.env.NEXT_PUBLIC_APP_URL}/api/books${
-      searchParams.toString() ? `?${searchParams.toString()}` : ""
+      query.toString() ? `?${query.toString()}` : ""
     }`;
 
     const response = await fetch(url, {
       method: "GET",
       headers: {
-        token: session.token,
+        token,
       },
       cache: "no-store",
     });
@@ -89,10 +87,7 @@ export async function getBookAction(params: GetBooksParams = {}) {
   } catch (error) {
     return {
       success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Something went wrong.",
+      message: error instanceof Error ? error.message : "Something went wrong.",
       data: null,
     };
   }
@@ -107,23 +102,21 @@ export interface CreateBookParams {
 
 export async function createBookAction(params: CreateBookParams) {
   try {
-    const session = await getSession();
-
-    if (!session.isLoggedIn || !session.token) {
+    const token = await getAuthToken();
+    if (!token) {
       return {
         success: false,
         message: "Unauthorized",
         data: null,
       };
     }
-
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_APP_URL}/api/books`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          token: session.token,
+          token,
         },
         body: JSON.stringify({
           title: params.title,
@@ -132,7 +125,7 @@ export async function createBookAction(params: CreateBookParams) {
           status: params.status ?? "WANT_TO_READ",
         }),
         cache: "no-store",
-      }
+      },
     );
 
     const result = await response.json();
@@ -151,10 +144,7 @@ export async function createBookAction(params: CreateBookParams) {
 
     return {
       success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "Something went wrong.",
+      message: error instanceof Error ? error.message : "Something went wrong.",
       data: null,
     };
   }
@@ -165,32 +155,19 @@ export interface UpdateBookType extends BookType {
   id: string;
 }
 
-export async function updateBookAction(
-  data: UpdateBookType,
-) {
+export async function updateBookAction(data: UpdateBookType) {
   try {
-        const session = await getSession();
-    console.log("========== UPDATE BOOK ==========");
-    console.log("ACTION DATA:", data);
-    console.log("BOOK ID:", data.id);
- if (!session.isLoggedIn || !session.token) {
+    const token = await getAuthToken();
+    if (!token) {
       return {
         success: false,
         message: "Unauthorized",
         data: null,
       };
     }
-    const {
-      id,
-      title,
-      author,
-      tags,
-      status,
-    } = data;
+    const { id, title, author, tags, status } = data;
 
     if (!id) {
-      console.error("BOOK ID IS MISSING");
-
       return {
         success: false,
         message: "Book ID is required",
@@ -198,93 +175,53 @@ export async function updateBookAction(
       };
     }
 
-    const validation =
-      BookSchema.safeParse({
-        title,
-        author,
-        tags,
-        status,
-      });
+    const validation = BookSchema.safeParse({
+      title,
+      author,
+      tags,
+      status,
+    });
 
     if (!validation.success) {
-      console.error(
-        "VALIDATION ERROR:",
-        validation.error.flatten(),
-      );
+      console.error("VALIDATION ERROR:", validation.error.flatten());
 
       return {
         success: false,
-        message:
-          validation.error.issues[0]?.message ??
-          "Invalid book data",
+        message: validation.error.issues[0]?.message ?? "Invalid book data",
         data: null,
       };
     }
 
     const apiUrl = process.env.NEXT_PUBLIC_APP_URL;
 
-    console.log("API URL:", apiUrl);
-
     if (!apiUrl) {
-      throw new Error(
-        "NEXT_PUBLIC_API_URL is not defined",
-      );
+      throw new Error("NEXT_PUBLIC_API_URL is not defined");
     }
 
-    const updateUrl =
-      `${apiUrl}/api/books/${id}`;
+    const updateUrl = `${apiUrl}/api/books/${id}`;
 
-    console.log(
-      "PATCH URL:",
-      updateUrl,
-    );
+    const response = await fetch(updateUrl, {
+      method: "PATCH",
 
-    console.log(
-      "PATCH BODY:",
-      validation.data,
-    );
-
-    const response = await fetch(
-      updateUrl,
-      {
-        method: "PATCH",
-
-        headers: {
-          "Content-Type": "application/json",
-          token: session.token,
-        },
-        body: JSON.stringify(
-          validation.data,
-        ),
-
-        cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        token,
       },
-    );
+      body: JSON.stringify(validation.data),
 
-    const responseText =
-      await response.text();
+      cache: "no-store",
+    });
 
-    console.log(
-      "BACKEND STATUS:",
-      response.status,
-    );
-
-    console.log(
-      "BACKEND RESPONSE:",
-      responseText,
-    );
+    const responseText = await response.text();
 
     let result;
 
     try {
-      result = responseText
-        ? JSON.parse(responseText)
-        : null;
+      result = responseText ? JSON.parse(responseText) : null;
     } catch {
       return {
         success: false,
-        message:
-          "Backend returned invalid JSON",
+        message: "Backend returned invalid JSON",
         data: null,
       };
     }
@@ -292,32 +229,20 @@ export async function updateBookAction(
     if (!response.ok) {
       return {
         success: false,
-        message:
-          result?.message ??
-          "Failed to update book",
+        message: result?.message ?? "Failed to update book",
         data: null,
       };
     }
 
-    revalidatePath(
-      "/dashboard/books",
-    );
+    revalidatePath("/dashboard/books");
 
     return {
       success: true,
-      message:
-        result?.message ??
-        "Book updated successfully",
-      data:
-        result?.data ??
-        result?.book ??
-        null,
+      message: result?.message ?? "Book updated successfully",
+      data: result?.data ?? result?.book ?? null,
     };
   } catch (error) {
-    console.error(
-      "Update book action error:",
-      error,
-    );
+    console.error("Update book action error:", error);
 
     return {
       success: false,
@@ -330,21 +255,18 @@ export async function updateBookAction(
   }
 }
 
-
 // ----------------------------------------------------------delete-----------------------------------
-
-
-
 export async function deleteBookAction(id: string) {
+  const token = await getAuthToken();
 
-          const session = await getSession();
-if (!session.isLoggedIn || !session.token) {
-      return {
-        success: false,
-        message: "Unauthorized",
-        data: null,
-      };
-    }
+  if (!token) {
+    return {
+      success: false,
+      message: "Unauthorized",
+      data: null,
+    };
+  }
+
   try {
     if (!id) {
       return {
@@ -354,95 +276,43 @@ if (!session.isLoggedIn || !session.token) {
       };
     }
 
-    const apiUrl =
-      process.env.NEXT_PUBLIC_APP_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_APP_URL;
 
     if (!apiUrl) {
-      throw new Error(
-        "NEXT_PUBLIC_APP_URL is not configured.",
-      );
+      throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
     }
 
-    const deleteUrl =
-      `${apiUrl}/api/books/${id}`;
+    const deleteUrl = `${apiUrl}/api/books/${id}`;
 
-    console.log(
-      "DELETE URL:",
-      deleteUrl,
-    );
-
-
-
-
-   
-    const response = await fetch(
-      deleteUrl,
-      {
-        method: "DELETE",
-
-        headers: {
-          token: session.token,
-        },
-
-        cache: "no-store",
+    const response = await fetch(deleteUrl, {
+      method: "DELETE",
+      headers: {
+        token,
       },
-    );
+      cache: "no-store",
+    });
 
-    const responseText =
-      await response.text();
+    const responseText = await response.text();
 
-    console.log(
-      "DELETE STATUS:",
-      response.status,
-    );
-
-    console.log(
-      "DELETE RESPONSE:",
-      responseText,
-    );
-
-    let result = null;
-
-    try {
-      result = responseText
-        ? JSON.parse(responseText)
-        : null;
-    } catch {
-      return {
-        success: false,
-        message:
-          "Invalid server response.",
-        data: null,
-      };
-    }
+    const result = responseText ? JSON.parse(responseText) : null;
 
     if (!response.ok) {
       return {
         success: false,
-        message:
-          result?.message ??
-          "Failed to delete book.",
+        message: result?.message ?? "Failed to delete book.",
         data: null,
       };
     }
 
-    revalidatePath(
-      "/dashboard/books",
-    );
+    revalidatePath("/dashboard/books");
 
     return {
       success: true,
-      message:
-        result?.message ??
-        "Book deleted successfully.",
-      data:
-        result?.data ?? null,
+      message: result?.message ?? "Book deleted successfully.",
+      data: result?.data ?? null,
     };
   } catch (error) {
-    console.error(
-      "Delete book action error:",
-      error,
-    );
+    console.error("Delete book action error:", error);
 
     return {
       success: false,
