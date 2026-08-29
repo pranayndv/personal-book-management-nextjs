@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Link from "next/link";
 import { BookOpen, ChevronLeft } from "lucide-react";
 import Button from "@/components/Button";
@@ -30,11 +30,9 @@ export default function LoginForm() {
       data: null,
     },
     onSuccess: () => {
-      router.push("/dashboard");
+      router.push("/dashboard/books");
     },
   });
-
-  
 
   return (
     <Form
@@ -68,14 +66,6 @@ export default function LoginForm() {
             </div>
 
             <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
-                >
-                  Forgot password?
-                </Link>
-              </div>
               <FormField control={control} name="password" label="Password" />
             </div>
 

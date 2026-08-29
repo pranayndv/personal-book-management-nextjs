@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Control,
-  Controller,
-  FieldPath,
-  FieldValues,
-} from "react-hook-form";
+import { Control, Controller, FieldPath, FieldValues } from "react-hook-form";
 
 interface Option {
   label: string;
@@ -39,6 +34,7 @@ export default function FormField<T extends FieldValues>({
   type = "text",
   disabled = false,
   textarea = false,
+
   select = false,
   options = [],
 }: Readonly<FormFieldProps<T>>) {
@@ -76,15 +72,10 @@ export default function FormField<T extends FieldValues>({
                     : "border-gray-300 focus:border-indigo-500"
                 }`}
             >
-              <option value="">
-                Select {label}
-              </option>
+              <option value="">Select {label}</option>
 
               {options.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                >
+                <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
@@ -105,9 +96,7 @@ export default function FormField<T extends FieldValues>({
           )}
 
           {fieldState.error && (
-            <p className="text-sm text-red-500">
-              {fieldState.error.message}
-            </p>
+            <p className="text-sm text-red-500">{fieldState.error.message}</p>
           )}
         </div>
       )}

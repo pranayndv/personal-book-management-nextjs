@@ -95,7 +95,7 @@ export async function GET(
 /*                                 UPDATE BOOK                                */
 /* -------------------------------------------------------------------------- */
 
-export async function PUT(
+export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {

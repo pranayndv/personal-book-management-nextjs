@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import Button from "@/components/Button";
 import { BookOpen, ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -32,7 +32,7 @@ export default function RegisterForm() {
       data: null,
     },
     onSuccess: () => {
-      router.push("/dashboard");
+      router.push("/dashboard/statistics");
     },
   });
 

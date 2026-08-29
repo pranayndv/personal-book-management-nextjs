@@ -29,7 +29,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div
         className={`
-          w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all
+          flex items-center
+    
+    border border-gray-300
+    bg-gray-50
+    px-3.5 py-2.5
+    transition-all
+
+    focus-within:border-blue-500
+    focus-within:bg-white
+    focus-within:ring-1
+    focus-within:ring-blue-500
           ${
             error
               ? "border-red-500"

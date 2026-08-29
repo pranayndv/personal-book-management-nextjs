@@ -9,6 +9,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export default function Button({
+  type,
   children,
   className = "",
   variant = "primary",
@@ -45,6 +46,7 @@ export default function Button({
 
   return (
     <button
+      type={type}
       disabled={disabled || loading}
       className={`
         ${base}
